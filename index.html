@@ -1,1595 +1,675 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MonoAPK Play — Live Storefront v7</title>
+  <title>MonoAPK Play v8</title>
   <style>
     :root {
-      --bg: #0b0b0b;
-      --surface: #131313;
-      --surface-2: #1b1b1b;
-      --surface-3: #232323;
-      --border: #2c2c2c;
-      --text: #f3f3f3;
-      --muted: #9e9e9e;
+      --bg: #0b0b0c;
+      --panel: #131316;
+      --panel-2: #1a1a1f;
+      --line: #2a2a31;
+      --text: #f3f3f5;
+      --muted: #9b9ba6;
       --accent: #ffffff;
-      --accent-ink: #0b0b0b;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --accent-ink: #0b0b0c;
+      --ok: #d6f5e3;
+      --warn: #f6e7b8;
+      --bad: #f6c4c4;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--sans);
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
     }
-
-    .topbar {
+    header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(11, 11, 11, 0.94);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 12px 18px;
+      z-index: 20;
       display: flex;
+      flex-wrap: wrap;
       gap: 12px;
       align-items: center;
       justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(11, 11, 12, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
     }
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      flex-shrink: 0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 15px;
     }
-    .search-box {
-      flex: 1;
-      max-width: 540px;
-      position: relative;
+    nav, .auth-bar {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
     }
-    .search-box svg {
-      position: absolute;
-      left: 13px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-    .search-box input {
-      width: 100%;
-      padding: 10px 38px 10px 40px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    button, input, select, textarea {
+      font: inherit;
       color: var(--text);
-      font-size: 13px;
-      outline: none;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
     }
-    .search-box input:focus { border-color: #777; background: var(--surface-2); }
-    .clear-search {
-      position: absolute;
-      right: 10px;
-      background: transparent;
-      border: 0;
-      color: var(--muted);
-      padding: 4px 6px;
-      font-size: 12px;
+    button {
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .nav-actions { display: flex; gap: 8px; flex-shrink: 0; }
-
-    button, .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
-    }
-    button:hover, .btn:hover { background: var(--surface-2); border-color: #555; }
-    button:active, .btn:active { transform: translateY(1px); }
+    button:hover { border-color: #555563; }
     button.primary {
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
-      border-radius: 12px;
-      padding: 12px 22px;
-      font-size: 14px;
-    }
-    button.primary:hover { background: #dcdcdc; border-color: #dcdcdc; }
-    button.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    .shell {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 16px 18px 92px;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 35;
-      background: rgba(11, 11, 11, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: none;
-      grid-template-columns: repeat(4, 1fr);
-    }
-    @media (max-width: 760px) {
-      .nav-actions { display: none; }
-      .bottom-nav { display: grid; }
-    }
-    .b-btn {
-      background: transparent;
-      border: 0;
-      border-radius: 0;
-      padding: 10px 6px;
-      font-size: 11px;
-      color: var(--muted);
-      flex-direction: column;
-      gap: 3px;
-    }
-    .b-btn.active { color: var(--text); background: var(--surface); }
-
-    .subtabs {
-      display: flex;
-      gap: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .subtabs::-webkit-scrollbar { display: none; }
-    .subtab {
-      background: transparent;
-      border: 0;
-      border-radius: 0;
-      padding: 10px 2px 12px;
-      color: var(--muted);
-      font-size: 13.5px;
-      white-space: nowrap;
-      position: relative;
-    }
-    .subtab.active { color: var(--text); background: transparent; }
-    .subtab.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2.5px;
-      background: var(--text);
-      border-radius: 999px;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 4px;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
       font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
     }
-    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-
-    .controls-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    select, input, textarea {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 11px;
-      font-size: 13px;
-      font-family: inherit;
+    button.active {
+      background: #2b2b34;
+      border-color: #8f8fa1;
     }
-    select { width: auto; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; }
-
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 22px 0 12px;
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
     }
-    .section-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-    .section-sub { color: var(--muted); font-size: 12.5px; }
-
-    .featured-strip {
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 14px;
     }
-    .featured-card {
-      background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .featured-card:hover { border-color: #666; }
-
-    .banner-art {
-      height: 116px;
-      border-radius: var(--radius-md);
-      border: 1px solid #262626;
-      background: repeating-linear-gradient(-45deg, #111, #111 10px, #191919 10px, #191919 20px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      padding: 12px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .featured-meta { display: flex; align-items: center; gap: 12px; }
-
-    .app-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #0d0d0d;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .app-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 10px;
-    }
-    .app-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-    .app-row:hover { background: var(--surface); border-color: var(--border); }
-    .rank-num {
-      width: 22px;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-    .app-row-info { min-width: 0; flex: 1; }
-    .app-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .app-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-dl { border-radius: 999px; padding: 6px 12px; font-size: 12px; flex-shrink: 0; }
-
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .cat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cat-card:hover { border-color: #666; }
-
-    .back-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .detail-hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .detail-hero-left { display: flex; gap: 16px; align-items: center; max-width: 720px; }
-    .detail-icon {
-      width: 84px;
-      height: 84px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: #0e0e0e;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin: 14px 0;
-    }
-    @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-val { font-weight: 700; font-size: 14.5px; font-family: var(--mono); }
-    .stat-lbl { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-
-    .shots-rail {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 14px 0 18px;
-    }
-    .shot {
-      aspect-ratio: 16 / 10;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: repeating-linear-gradient(-45deg, #121212, #121212 10px, #191919 10px, #191919 20px);
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    .detail-cols {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 880px) { .detail-cols { grid-template-columns: 1fr; } }
-
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-
-    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .tag {
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .rating-summary {
-      display: flex;
-      gap: 18px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .big-score { font-size: 42px; font-weight: 800; line-height: 1; font-family: var(--mono); }
-    .bars { flex: 1; min-width: 200px; display: grid; gap: 5px; }
-    .bar-row { display: grid; grid-template-columns: 16px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-    .bar-track { height: 7px; background: #222; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--text); }
-
-    .review-item { border-top: 1px solid #222; padding: 12px 0; }
-    .review-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
-
-    .kv {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 9px 0;
-      border-bottom: 1px solid #202020;
-      font-size: 13px;
-    }
-    .kv:last-child { border-bottom: 0; }
-
-    .muted { color: var(--muted); font-size: 13px; }
-    .mono { font-family: var(--mono); font-size: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: #232323;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 12px;
-      display: none;
-    }
-    .progress-track.show { display: block; }
-    .progress-bar { height: 100%; width: 0%; background: var(--text); transition: width 0.14s linear; }
-
-    .status {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: #0f0f0f;
-      font-size: 13px;
-      display: none;
-    }
-    .status.show { display: block; }
-    .status.ok { border-color: #d4d4d4; color: #fff; }
-    .status.warn { border-color: #737373; color: #dcdcdc; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      place-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
       padding: 16px;
     }
-    .modal-backdrop.show { display: grid; }
-    .modal-box {
-      width: 100%;
-      max-width: 540px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      max-height: 85vh;
-      overflow: auto;
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .stack { display: grid; gap: 12px; }
+    label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+    textarea { min-height: 84px; resize: vertical; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
     }
-
+    .badge.ok { color: var(--ok); border-color: #3e6b52; }
+    .badge.warn { color: var(--warn); border-color: #6f5f2d; }
+    .badge.bad { color: var(--bad); border-color: #773a3a; }
+    .lock-box {
+      border: 1px dashed #4a4a58;
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .shots img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
     .toast {
       position: fixed;
-      bottom: 74px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      z-index: 80;
-      background: var(--text);
-      color: var(--bg);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    @media (min-width: 761px) { .toast { bottom: 24px; } }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    label.field-lbl { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; }
-    input[type="text"], input[type="search"], textarea, select.form-sel {
-      width: 100%;
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-
-    .shot {
-      overflow: hidden;
-      position: relative;
-      cursor: pointer;
-    }
-    .shot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .shot-preview-strip {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .shot-thumb {
-      width: 88px;
-      height: 56px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      max-width: 380px;
+      background: var(--panel-2);
+      border: 1px solid #6b6b7d;
+      color: var(--text);
+      padding: 12px 14px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      background: #111;
-      position: relative;
+      display: none;
+      font-size: 13px;
     }
-    .shot-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .toast.show { display: block; }
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    .shots-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 14px 0 8px;
-    }
-    .lightbox-img {
-      width: 100%;
-      max-height: 70vh;
-      object-fit: contain;
-      border-radius: 10px;
-      background: #050505;
-      border: 1px solid var(--border);
-      display: block;
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand" id="brandHome">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M5 3.5l14 8.5-14 8.5v-17z"/>
-        </svg>
-        <span>MonoAPK Play</span>
-      </div>
-
-      <div class="search-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="7"/>
-          <path d="M21 21l-4.35-4.35"/>
-        </svg>
-        <input id="searchInput" type="search" placeholder="Search games, tags, studios, offline..." />
-        <button class="clear-search" id="clearSearch" type="button">✕</button>
-      </div>
-
-      <div class="nav-actions">
-        <button id="navGames" class="active" type="button">Games</button>
-        <button id="navLibrary" type="button">Library (<span id="libCount">0</span>)</button>
-        <button id="navWishlist" type="button">Wishlist (<span id="wishCount">0</span>)</button>
-        <button id="navSubmit" type="button">Publish APK</button>
-      </div>
+  <header>
+    <div class="brand">MonoAPK Play v8</div>
+    <nav>
+      <button type="button" data-view="catalog" class="active">Catalog</button>
+      <button type="button" data-view="dev-apply">Developer Apply</button>
+      <button type="button" data-view="publish">Publish APK</button>
+      <button type="button" data-view="config">Connection</button>
+    </nav>
+    <div class="auth-bar" id="authBar">
+      <button type="button" id="btnGoogle">Sign in Google</button>
+      <button type="button" id="btnGitHub">Sign in GitHub</button>
     </div>
   </header>
 
-  <main class="shell">
-    <section id="storeScreen">
-      <div class="subtabs" id="subtabs">
-        <button class="subtab active" data-tab="for-you" type="button">For you</button>
-        <button class="subtab" data-tab="top-charts" type="button">Top charts</button>
-        <button class="subtab" data-tab="categories" type="button">Categories</button>
-        <button class="subtab" data-tab="offline" type="button">Offline &amp; Lite</button>
-      </div>
-
-      <div class="toolbar">
-        <div class="chips" id="categoryChips"></div>
-        <div class="controls-right">
-          <select id="sortSelect" aria-label="Sort">
-            <option value="downloads">Top Downloads</option>
-            <option value="rating">Highest Rated</option>
-            <option value="size-asc">Smallest APK</option>
-            <option value="newest">Latest Version</option>
-          </select>
-          <button id="toggleOfflineChip" type="button">Offline Only</button>
-          <button id="importFeedBtn" type="button">Auto-Sync Feed</button>
-        </div>
-      </div>
-
-      <div id="categoriesPanel" class="cat-grid hidden"></div>
-
-      <div id="mainShelves">
-        <div class="section-head">
-          <h2 class="section-title" id="featuredTitle">Featured &amp; Auto-Verified</h2>
-          <span class="section-sub" id="resultCount"></span>
-        </div>
-        <div class="featured-strip" id="featuredStrip"></div>
-
-        <div class="section-head">
-          <h2 class="section-title" id="listTitle">All APK Releases</h2>
-          <span class="section-sub">Direct .apk download</span>
-        </div>
-        <div class="app-grid" id="appGrid"></div>
-      </div>
-    </section>
-
-    <section id="detailScreen" class="hidden">
-      <div class="back-bar">
-        <button id="backToStore" type="button">← Back</button>
-        <div class="row">
-          <button id="dWishBtn" type="button">Wishlist</button>
-          <button id="dCompareBtn" type="button">Compare</button>
-          <button id="dShareBtn" type="button">Share Link</button>
-          <button id="dReportBtn" type="button">Report</button>
-        </div>
-      </div>
-
-      <div class="detail-hero">
-        <div class="detail-hero-left">
-          <div class="detail-icon" id="dIcon"></div>
-          <div>
-            <h1 id="dTitle" style="margin:0;font-size:26px;letter-spacing:-0.02em;">—</h1>
-            <div class="muted" id="dDev">—</div>
-            <div class="tag-row" id="dTags"></div>
-          </div>
+  <main>
+    <section id="view-catalog" class="view active stack">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2 style="margin:0;">Storefront Catalog</h2>
+          <div class="meta" id="catalogStatus">Loading games...</div>
         </div>
         <div class="row">
-          <button class="primary" id="dInstallBtn" type="button">Install APK</button>
-          <button id="dVersionsBtn" type="button">Versions</button>
+          <input id="searchInput" placeholder="Search name or package..." />
+          <button type="button" id="btnRefresh">Refresh</button>
         </div>
       </div>
-
-      <div class="progress-track" id="dProgressTrack">
-        <div class="progress-bar" id="dProgressBar"></div>
-      </div>
-      <div class="status" id="dStatus"></div>
-
-      <div class="stats-strip">
-        <div class="stat-box"><div class="stat-val" id="sRating">—</div><div class="stat-lbl">Rating</div></div>
-        <div class="stat-box"><div class="stat-val" id="sDownloads">—</div><div class="stat-lbl">Downloads</div></div>
-        <div class="stat-box"><div class="stat-val" id="sSize">—</div><div class="stat-lbl">APK Size</div></div>
-        <div class="stat-box"><div class="stat-val" id="sAge">—</div><div class="stat-lbl">Rated</div></div>
-        <div class="stat-box"><div class="stat-val" id="sSdk">—</div><div class="stat-lbl">Min OS</div></div>
-      </div>
-
-      <div class="shots-header">
-        <span class="muted" style="font-weight:600;">Screenshots</span>
-        <div>
-          <input id="detailShotInput" type="file" accept="image/*" multiple class="hidden" />
-          <button id="addDetailShotBtn" type="button">+ Add Screenshot</button>
-        </div>
-      </div>
-      <div class="shots-rail" id="dShots"></div>
-
-      <div class="detail-cols">
-        <div>
-          <div class="card">
-            <h3 style="margin:0 0 8px;font-size:16px;">About this game</h3>
-            <p id="dDesc" style="margin:0;color:#dcdcdc;"></p>
-            <h4 style="margin:16px 0 6px;font-size:14px;">What's new</h4>
-            <p class="muted" id="dChangelog" style="margin:0;"></p>
-          </div>
-
-          <div class="card">
-            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-              <h3 style="margin:0;font-size:16px;">Ratings &amp; Reviews</h3>
-              <button id="openReviewModal" type="button">Write a Review</button>
-            </div>
-            <div class="rating-summary" id="ratingSummary"></div>
-            <div id="reviewsList"></div>
-          </div>
-
-          <div class="card">
-            <h3 style="margin:0 0 10px;font-size:16px;">Similar Games</h3>
-            <div class="app-grid" id="similarGrid"></div>
-          </div>
-        </div>
-
-        <aside>
-          <div class="card">
-            <h3 style="margin:0 0 10px;font-size:16px;">Game Details</h3>
-            <div class="kv"><span class="muted">Developer</span><span id="kvDev"></span></div>
-            <div class="kv"><span class="muted">Category</span><span id="kvCat"></span></div>
-            <div class="kv"><span class="muted">Version</span><span class="mono" id="kvVer"></span></div>
-            <div class="kv"><span class="muted">Updated</span><span class="mono" id="kvDate"></span></div>
-            <div class="kv"><span class="muted">Package ID</span><span class="mono" id="kvPkg"></span></div>
-            <div class="kv"><span class="muted">Offline Play</span><span id="kvOffline"></span></div>
-            <div class="kv"><span class="muted">Controller</span><span id="kvCtrl"></span></div>
-            <div class="kv"><span class="muted">Ads / IAP</span><span id="kvMonet"></span></div>
-            <div class="kv"><span class="muted">Direct APK</span><span class="mono" id="kvRoute"></span></div>
-          </div>
-
-          <div class="card">
-            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Quick Install Tip</div>
-            <div class="muted" style="font-size:12.5px;">
-              APK download ပြီးသွားရင် ဖုန်း Settings ထဲမှာ <strong>Install unknown apps</strong> ခွင့်ပြုပြီး install လုပ်နိုင်ပါတယ်။
-            </div>
-          </div>
-        </aside>
-      </div>
+      <div class="grid" id="gamesGrid"></div>
+      <div id="detailPanel" class="card" style="display:none;"></div>
     </section>
 
-    <section id="listScreen" class="hidden">
-      <div class="back-bar">
-        <h2 class="section-title" id="listScreenTitle">My Library</h2>
-        <button id="backFromList" type="button">← Back to Games</button>
+    <section id="view-dev-apply" class="view stack">
+      <div class="card">
+        <h2 style="margin:0 0 6px;">Developer Account Application</h2>
+        <div class="meta">Users can download and review with Google or GitHub without applying. Developer accounts require AI screening and approval before uploading APKs.</div>
+        <div id="devStatusBox" style="margin-top:12px;"></div>
       </div>
-      <div class="app-grid" id="listScreenGrid"></div>
+
+      <form id="devApplyForm" class="card stack">
+        <label>
+          Why are you applying for a developer account?
+          <textarea name="purpose" required placeholder="Describe your publishing goals, release plan, and support process."></textarea>
+        </label>
+        <div class="config-grid">
+          <label>
+            Estimated number of apps/games
+            <input type="number" name="expected_apps" min="1" max="500" value="3" required />
+          </label>
+          <label>
+            Developer category
+            <select name="dev_type" required>
+              <option value="solo">Solo Developer</option>
+              <option value="indie_studio">Indie Studio</option>
+              <option value="studio">Studio</option>
+            </select>
+          </label>
+          <label>
+            Primary genres (comma separated)
+            <input name="genres" placeholder="Action, RPG, Puzzle" required />
+          </label>
+          <label>
+            Portfolio / GitHub / Store URL
+            <input type="url" name="portfolio_url" placeholder="https://github.com/username" />
+          </label>
+        </div>
+        <label>
+          Previous games or projects built
+          <textarea name="past_games" required placeholder="List past titles, engines used, or playable builds."></textarea>
+        </label>
+        <div class="row">
+          <button type="submit" class="primary">Submit for AI Screening</button>
+        </div>
+      </form>
+
+      <div id="aiResultCard" class="card" style="display:none;"></div>
     </section>
 
-    <section id="submitScreen" class="hidden">
-      <div class="card" style="max-width:680px;">
-        <h2 style="margin:0 0 6px;font-size:20px;">Publish APK Release</h2>
-        <div class="muted">
-          Upload လုပ်လိုက်တာနဲ့ နောက်ကွယ်မှာ integrity &amp; format check ကို auto လုပ်ပြီး catalog ထဲ ထည့်ပေးမည်။
+    <section id="view-publish" class="view stack">
+      <div id="publishLock" class="lock-box" style="display:none;">
+        <h3 style="margin:0 0 6px;">Developer Approval Required</h3>
+        <div class="meta" id="publishLockReason">Your account is not yet approved for APK uploads.</div>
+        <div style="margin-top:12px;">
+          <button type="button" class="primary" data-view="dev-apply">Open Developer Application</button>
         </div>
-        <form id="publishForm">
-          <label class="field-lbl" for="fName">Game Title</label>
-          <input class="form-sel" id="fName" required placeholder="e.g. Shadow Drift" />
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label class="field-lbl" for="fDev">Developer</label>
-              <input class="form-sel" id="fDev" required placeholder="e.g. Yangon Indie" />
-            </div>
-            <div>
-              <label class="field-lbl" for="fCat">Category</label>
-              <select class="form-sel" id="fCat">
-                <option>Action</option><option>Puzzle</option><option>Racing</option><option>Strategy</option><option>RPG</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1.5fr 0.8fr 1fr;gap:10px;">
-            <div>
-              <label class="field-lbl" for="fPkg">Package ID</label>
-              <input class="form-sel" id="fPkg" required placeholder="com.studio.game" />
-            </div>
-            <div>
-              <label class="field-lbl" for="fVer">Version</label>
-              <input class="form-sel" id="fVer" value="1.0.0" required />
-            </div>
-            <div>
-              <label class="field-lbl" for="fSdk">Min OS</label>
-              <input class="form-sel" id="fSdk" value="Android 9+" required />
-            </div>
-          </div>
-          <label class="field-lbl" for="fDesc">Description</label>
-          <textarea class="form-sel" id="fDesc" rows="3" required placeholder="Short description..."></textarea>
-          <label class="field-lbl" for="fShots">Game Screenshots (optional, multiple images)</label>
-          <input class="form-sel" id="fShots" type="file" accept="image/*" multiple />
-          <div class="shot-preview-strip" id="fShotsPreview"></div>
-          <label class="field-lbl" for="fApk">APK File (optional)</label>
-          <input class="form-sel" id="fApk" type="file" accept=".apk,application/vnd.android.package-archive" />
-          <div class="row" style="margin-top:16px;">
-            <button class="primary" type="submit">Publish &amp; Open Page</button>
-            <button type="button" id="cancelPublish">Cancel</button>
-          </div>
-        </form>
       </div>
+
+      <form id="publishForm" class="card stack" style="display:none;">
+        <h2 style="margin:0;">Publish APK / 50MB+ External Build</h2>
+        <div class="meta">Upload an .apk file (Supabase Storage free limit is 50 MB) or provide a direct https download_url for larger builds.</div>
+        <div class="config-grid">
+          <label>App / Game Name<input name="name" required /></label>
+          <label>Package ID<input name="package_id" required placeholder="com.studio.game" /></label>
+          <label>Version<input name="version" required value="1.0.0" /></label>
+          <label>Category<input name="category" value="Action" /></label>
+          <label>Min OS<input name="min_os" value="Android 8+" /></label>
+          <label>Size MB (for external builds)<input type="number" step="0.01" name="size_mb" placeholder="0" /></label>
+        </div>
+        <label>
+          External Download URL (optional, recommended for 50MB+ APKs)
+          <input type="url" name="download_url" placeholder="https://github.com/org/repo/releases/download/v1.0/app.apk" />
+        </label>
+        <label>
+          APK File (.apk, required if no download_url)
+          <input type="file" name="apk" accept=".apk,application/vnd.android.package-archive" />
+        </label>
+        <label>
+          Screenshots (up to 8)
+          <input type="file" name="shots" accept="image/*" multiple />
+        </label>
+        <label>
+          Description
+          <textarea name="description" placeholder="Release notes, controls, and requirements."></textarea>
+        </label>
+        <div class="row">
+          <button type="submit" class="primary">Publish Build</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-config" class="view stack">
+      <form id="configForm" class="card stack">
+        <h2 style="margin:0;">Backend &amp; Supabase OAuth Connection</h2>
+        <label>
+          Render API Base URL
+          <input name="apiBase" required placeholder="https://monoapk-backend.onrender.com" />
+        </label>
+        <label>
+          Supabase Project URL
+          <input name="supabaseUrl" required placeholder="https://xxxx.supabase.co" />
+        </label>
+        <label>
+          Supabase Anon Key (Publishable)
+          <input name="supabaseAnonKey" required placeholder="eyJ..." />
+        </label>
+        <div class="row">
+          <button type="submit" class="primary">Save Connection</button>
+          <button type="button" id="btnClearSession">Clear Local Session</button>
+        </div>
+      </form>
     </section>
   </main>
-
-  <nav class="bottom-nav">
-    <button class="b-btn active" id="bGames" type="button">Games</button>
-    <button class="b-btn" id="bLib" type="button">Library</button>
-    <button class="b-btn" id="bWish" type="button">Wishlist</button>
-    <button class="b-btn" id="bPublish" type="button">Publish</button>
-  </nav>
-
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal-box" id="modalBox"></div>
-  </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const categories = ["All", "Action", "Puzzle", "Racing", "Strategy", "RPG"];
-    let activeSubtab = "for-you";
-    let activeCategory = "All";
-    let sortBy = "downloads";
-    let offlineOnly = false;
-    let searchQuery = "";
-    let activeSlug = "ash-protocol";
-    const API_BASE = "https://monoapk-backend.onrender.com";
-    let backendOnline = false;
+    const STORAGE_KEY = "monoapk_v8_config";
+    const SESSION_KEY = "monoapk_v8_session";
 
-    function normalizeBackendGame(g) {
-      const shots = Array.isArray(g.screenshots) && g.screenshots.length
-        ? g.screenshots
-        : ["TITLE_01", "STAGE_01", "HUD"];
-      const sizeMB = Number(g.size_mb ?? g.sizeMB ?? 0) || 18.5;
-      return {
-        slug: g.slug,
-        name: g.name,
-        developer: g.developer || "Indie",
-        category: g.category || "Action",
-        packageId: g.package_id || g.packageId || "",
-        version: g.version || "1.0.0",
-        updated: (g.created_at || g.updated || new Date().toISOString()).slice(0, 10),
-        sizeMB,
-        minOs: g.min_os || g.minOs || "Android 8+",
-        ageRating: g.age_rating || "3+",
-        offline: g.offline !== false,
-        controller: Boolean(g.controller),
-        monet: g.monet || "Free",
-        rating: Number(g.rating ?? 5.0) || 5.0,
-        downloads: Number(g.downloads ?? 0) || 0,
-        featured: Boolean(g.featured ?? true),
-        tags: Array.isArray(g.tags) && g.tags.length ? g.tags : ["Verified APK", "Live Sync"],
-        description: g.description || "",
-        changelog: g.changelog || "Latest release.",
-        versions: Array.isArray(g.versions) && g.versions.length
-          ? g.versions
-          : [{ ver: g.version || "1.0.0", date: (g.created_at || new Date().toISOString()).slice(0, 10), size: `${sizeMB} MB`, note: "Latest build" }],
-        reviews: Array.isArray(g.reviews) ? g.reviews : [],
-        shots,
-        apk_path: g.apk_path || null,
-        _remote: true
-      };
-    }
+    const defaults = {
+      apiBase: "https://monoapk-backend.onrender.com",
+      supabaseUrl: "",
+      supabaseAnonKey: ""
+    };
 
-    async function loadGamesFromBackend() {
-      try {
-        const res = await fetch(`${API_BASE}/api/games`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-        if (!Array.isArray(rows)) return;
-        backendOnline = true;
-        const remoteApps = rows.map(normalizeBackendGame);
-        const remoteSlugs = new Set(remoteApps.map((r) => r.slug));
-        const localOnly = apps.filter((a) => !a._remote && !remoteSlugs.has(a.slug));
-        apps.splice(0, apps.length, ...remoteApps, ...localOnly);
-        if (apps.length && !apps.some((a) => a.slug === activeSlug)) {
-          activeSlug = apps[0].slug;
-        }
-        renderCategoriesPanel();
-        renderStore();
-      } catch {
-        backendOnline = false;
-      }
-    }
-
-    async function fetchGameDetailFromBackend(slug) {
-      if (!backendOnline) return null;
-      try {
-        const res = await fetch(`${API_BASE}/api/games/${encodeURIComponent(slug)}`, { cache: "no-store" });
-        if (!res.ok) return null;
-        const g = await res.json();
-        const normalized = normalizeBackendGame(g);
-        normalized.reviews = (g.reviews || []).map((r) => ({
-          user: r.username || r.user || "Player",
-          stars: Number(r.stars) || 5,
-          text: r.comment || r.text || ""
-        }));
-        const idx = apps.findIndex((x) => x.slug === slug);
-        if (idx >= 0) apps[idx] = { ...apps[idx], ...normalized };
-        return apps[idx] || normalized;
-      } catch {
-        return null;
-      }
-    }
-
-    const library = new Set(JSON.parse(localStorage.getItem("monoapk_lib") || '["ash-protocol"]'));
-    const wishlist = new Set(JSON.parse(localStorage.getItem("monoapk_wish") || "[]"));
-    const compareList = new Set();
-
-    const apps = [
-      {
-        slug: "ash-protocol", name: "Ash Protocol", developer: "Kilo Works", category: "Action",
-        packageId: "org.kiloworks.ashprotocol", version: "1.4.2", updated: "2026-12-10",
-        sizeMB: 48.6, minOs: "Android 8+", ageRating: "12+", offline: true, controller: true, monet: "Free · No Ads",
-        rating: 4.8, downloads: 12480, featured: true,
-        tags: ["Offline", "Stealth", "Gamepad", "No Ads"],
-        description: "Single-session tactical stealth runner built for low-latency touch controls and offline play.",
-        changelog: "Reduced cold-start time by 22%, fixed notch padding, refined touch deadzones.",
-        versions: [
-          { ver: "1.4.2", date: "2026-12-10", size: "48.6 MB", note: "Performance & notch fix" },
-          { ver: "1.4.0", date: "2026-11-22", size: "49.1 MB", note: "Added Stage 04" }
-        ],
-        reviews: [
-          { user: "Min Htet", stars: 5, text: "Smooth 60fps on mid-range phone, zero pop-up ads." },
-          { user: "Thura", stars: 5, text: "Controls feel super tight even on touch." }
-        ],
-        shots: ["HUD_01", "STAGE_04", "BOSS_RUN"]
-      },
-      {
-        slug: "relay-zero", name: "Relay Zero", developer: "North Grid Audio", category: "Puzzle",
-        packageId: "io.northgrid.relayzero", version: "0.9.5", updated: "2026-12-02",
-        sizeMB: 31.2, minOs: "Android 9+", ageRating: "3+", offline: true, controller: false, monet: "Free · Local Save",
-        rating: 4.9, downloads: 5390, featured: true,
-        tags: ["Offline", "Logic", "Minimal", "Battery Friendly"],
-        description: "Minimalist signal-routing puzzle game with zero microtransactions and local save exports.",
-        changelog: "Added 18 new circuit boards and JSON backup export.",
-        versions: [
-          { ver: "0.9.5", date: "2026-12-02", size: "31.2 MB", note: "18 new circuit boards" },
-          { ver: "0.9.0", date: "2026-10-18", size: "29.8 MB", note: "Initial beta" }
-        ],
-        reviews: [
-          { user: "Su Myat", stars: 5, text: "Great for bus rides, doesn't drain battery." }
-        ],
-        shots: ["CIRCUIT_A", "NODE_MAP", "END_LOG"]
-      },
-      {
-        slug: "cinder-lane", name: "Cinder Lane", developer: "Monsoon Bit", category: "Racing",
-        packageId: "com.monsoonbit.cinderlane", version: "2.1.0", updated: "2026-12-15",
-        sizeMB: 74.0, minOs: "Android 10+", ageRating: "3+", offline: true, controller: true, monet: "Free · Cosmetic IAP",
-        rating: 4.6, downloads: 29110, featured: true,
-        tags: ["Arcade", "Drift", "Telemetry", "Gamepad"],
-        description: "Offline arcade drift game tuned for mid-range phones with consistent frame pacing.",
-        changelog: "Added 60fps lock toggle and lowered RAM footprint on 4GB devices.",
-        versions: [
-          { ver: "2.1.0", date: "2026-12-15", size: "74.0 MB", note: "4GB RAM optimization" },
-          { ver: "2.0.1", date: "2026-11-05", size: "76.4 MB", note: "Drift physics polish" }
-        ],
-        reviews: [
-          { user: "Kaung", stars: 4, text: "Nice drift feel, would love more night tracks." }
-        ],
-        shots: ["TRACK_01", "GARAGE", "TELEMETRY"]
-      },
-      {
-        slug: "iron-grid", name: "Iron Grid", developer: "Delta Hex", category: "Strategy",
-        packageId: "net.deltahex.irongrid", version: "1.1.0", updated: "2026-11-29",
-        sizeMB: 22.8, minOs: "Android 8+", ageRating: "7+", offline: true, controller: false, monet: "Free · No Ads",
-        rating: 4.7, downloads: 3820, featured: false,
-        tags: ["Turn-Based", "Lite APK", "Offline"],
-        description: "Turn-based squad skirmish game with instant replay seeds.",
-        changelog: "Balanced supply cooldowns and added portrait layout.",
-        versions: [
-          { ver: "1.1.0", date: "2026-11-29", size: "22.8 MB", note: "Portrait mode" }
-        ],
-        reviews: [
-          { user: "Zayar", stars: 5, text: "Tiny download size and deep tactics." }
-        ],
-        shots: ["BOARD_01", "UNITS", "SEED_LOG"]
-      },
-      {
-        slug: "dust-chronicle", name: "Dust Chronicle", developer: "Pale Sun Lab", category: "RPG",
-        packageId: "org.palesun.dustchronicle", version: "1.0.4", updated: "2026-12-08",
-        sizeMB: 112.0, minOs: "Android 9+", ageRating: "12+", offline: false, controller: true, monet: "Paid APK",
-        rating: 4.5, downloads: 2140, featured: false,
-        tags: ["Story RPG", "Cloud Sync", "Gamepad"],
-        description: "Compact isometric RPG with branching quests and quick-save slots.",
-        changelog: "Fixed inventory sort bug and improved dialogue scaling.",
-        versions: [
-          { ver: "1.0.4", date: "2026-12-08", size: "112.0 MB", note: "Bug fixes" }
-        ],
-        reviews: [
-          { user: "Nyi", stars: 4, text: "Good writing and art direction." }
-        ],
-        shots: ["TOWN_01", "COMBAT", "INVENTORY"]
-      }
-    ];
+    let cfg = { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+    let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let me = null;
+    let games = [];
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
     function toast(msg) {
       const el = $("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      toast._t = setTimeout(() => el.classList.remove("show"), 4200);
     }
 
-    function saveSets() {
-      localStorage.setItem("monoapk_lib", JSON.stringify([...library]));
-      localStorage.setItem("monoapk_wish", JSON.stringify([...wishlist]));
-      $("libCount").textContent = library.size;
-      $("wishCount").textContent = wishlist.size;
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
     }
 
-    function iconSvg(size = 24) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-        <rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9.5 8.5l6 3.5-6 3.5v-7z"/>
-      </svg>`;
+    function setView(name) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+      const target = $("view-" + name);
+      if (target) target.classList.add("active");
+      if (name === "publish") renderPublishGate();
+      if (name === "dev-apply") renderDevStatus();
     }
 
-    function setScreen(name) {
-      $("storeScreen").classList.toggle("hidden", name !== "store");
-      $("detailScreen").classList.toggle("hidden", name !== "detail");
-      $("listScreen").classList.toggle("hidden", name !== "list");
-      $("submitScreen").classList.toggle("hidden", name !== "submit");
-
-      $("navGames").classList.toggle("active", name === "store");
-      $("navLibrary").classList.toggle("active", name === "list" && $("listScreenTitle").dataset.mode === "lib");
-      $("navWishlist").classList.toggle("active", name === "list" && $("listScreenTitle").dataset.mode === "wish");
-      $("navSubmit").classList.toggle("active", name === "submit");
-
-      $("bGames").classList.toggle("active", name === "store");
-      $("bLib").classList.toggle("active", name === "list" && $("listScreenTitle").dataset.mode === "lib");
-      $("bWish").classList.toggle("active", name === "list" && $("listScreenTitle").dataset.mode === "wish");
-      $("bPublish").classList.toggle("active", name === "submit");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function parseOAuthCallback() {
+      const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
+      if (!hash) return;
+      const params = new URLSearchParams(hash);
+      const accessToken = params.get("access_token");
+      if (!accessToken) return;
+      session = {
+        access_token: accessToken,
+        refresh_token: params.get("refresh_token") || "",
+        provider: params.get("provider_token") ? "oauth" : "oauth"
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      history.replaceState(null, "", window.location.pathname + window.location.search);
     }
 
-    function getFilteredApps() {
-      const q = searchQuery.trim().toLowerCase();
-      let list = apps.filter((a) => {
-        const catOk = activeCategory === "All" || a.category === activeCategory;
-        const offOk = !offlineOnly && activeSubtab !== "offline" ? true : a.offline;
-        const qOk = !q || [a.name, a.developer, a.category, a.packageId, ...a.tags].some((v) => v.toLowerCase().includes(q));
-        return catOk && offOk && qOk;
-      });
-      if (sortBy === "downloads") list.sort((a, b) => b.downloads - a.downloads);
-      if (sortBy === "rating") list.sort((a, b) => b.rating - a.rating);
-      if (sortBy === "size-asc") list.sort((a, b) => a.sizeMB - b.sizeMB);
-      if (sortBy === "newest") list.sort((a, b) => b.updated.localeCompare(a.updated));
-      return list;
+    function startOAuth(provider) {
+      if (!cfg.supabaseUrl) {
+        setView("config");
+        toast("Set Supabase Project URL first");
+        return;
+      }
+      const redirectTo = encodeURIComponent(window.location.origin + window.location.pathname);
+      const base = cfg.supabaseUrl.replace(/\/+$/, "");
+      window.location.href = `${base}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${redirectTo}`;
     }
 
-    function renderChips() {
-      $("categoryChips").innerHTML = categories.map((c) =>
-        `<button class="chip ${c === activeCategory ? "active" : ""}" data-cat="${c}" type="button">${c}</button>`
-      ).join("");
-      document.querySelectorAll("[data-cat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.cat;
-          renderChips();
-          renderStore();
+    function authHeaders() {
+      return session?.access_token
+        ? { Authorization: `Bearer ${session.access_token}` }
+        : {};
+    }
+
+    async function fetchMe() {
+      if (!session?.access_token) {
+        me = null;
+        renderAuthBar();
+        renderDevStatus();
+        renderPublishGate();
+        return;
+      }
+      try {
+        const res = await fetch(`${cfg.apiBase.replace(/\/+$/, "")}/api/me`, {
+          headers: authHeaders()
         });
-      });
-    }
-
-    function renderCategoriesPanel() {
-      $("categoriesPanel").innerHTML = categories.filter((c) => c !== "All").map((c) => {
-        const count = apps.filter((a) => a.category === c).length;
-        return `<div class="cat-card" data-jump-cat="${c}">
-          <div><div style="font-weight:700;">${c}</div><div class="muted">${count} releases</div></div>
-          <span class="mono">→</span>
-        </div>`;
-      }).join("");
-      document.querySelectorAll("[data-jump-cat]").forEach((card) => {
-        card.addEventListener("click", () => {
-          activeCategory = card.dataset.jumpCat;
-          activeSubtab = "for-you";
-          syncSubtabs();
-          renderChips();
-          renderStore();
-        });
-      });
-    }
-
-    function syncSubtabs() {
-      document.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b.dataset.tab === activeSubtab));
-      const isCats = activeSubtab === "categories";
-      $("categoriesPanel").classList.toggle("hidden", !isCats);
-      $("mainShelves").classList.toggle("hidden", isCats);
-    }
-
-    function renderStore() {
-      syncSubtabs();
-      const list = getFilteredApps();
-      const featured = list.filter((a) => a.featured);
-      const strip = (featured.length ? featured : list).slice(0, 3);
-
-      $("resultCount").textContent = `${list.length} games`;
-      $("featuredTitle").textContent = activeSubtab === "offline" ? "Offline Ready Picks" : "Featured & Auto-Verified";
-      $("listTitle").textContent = activeSubtab === "top-charts" ? "Top Charts (Ranked)" : "All APK Releases";
-
-      $("featuredStrip").innerHTML = strip.map((a) => `
-        <div class="featured-card" data-open="${a.slug}">
-          <div class="banner-art">
-            <span>${esc(a.category.toUpperCase())} · ★ ${a.rating}</span>
-            <span>v${esc(a.version)} · ${a.sizeMB} MB</span>
-          </div>
-          <div class="featured-meta">
-            <div class="app-icon">${iconSvg(24)}</div>
-            <div style="min-width:0;flex:1;">
-              <div class="app-name">${esc(a.name)}</div>
-              <div class="app-sub">${esc(a.developer)} · ${a.downloads.toLocaleString()} installs</div>
-            </div>
-            <button class="mini-dl primary" data-dl="${a.slug}" type="button">${library.has(a.slug) ? "Reinstall" : "Install"}</button>
-          </div>
-        </div>
-      `).join("");
-
-      $("appGrid").innerHTML = list.map((a, idx) => `
-        <div class="app-row" data-open="${a.slug}">
-          ${activeSubtab === "top-charts" ? `<div class="rank-num">${idx + 1}</div>` : ""}
-          <div class="app-icon" style="width:46px;height:46px;border-radius:12px;">${iconSvg(22)}</div>
-          <div class="app-row-info">
-            <div class="app-name">${esc(a.name)}</div>
-            <div class="app-sub">★ ${a.rating} · ${esc(a.category)} · ${a.sizeMB} MB</div>
-          </div>
-          <button class="mini-dl" data-dl="${a.slug}" type="button">${library.has(a.slug) ? "Installed" : "APK"}</button>
-        </div>
-      `).join("") || `<div class="muted">No matching games found.</div>`;
-
-      bindCardEvents();
-    }
-
-    function bindCardEvents() {
-      document.querySelectorAll("[data-open]").forEach((el) => {
-        el.onclick = (e) => {
-          if (e.target.closest("[data-dl]")) return;
-          openDetail(el.dataset.open);
-        };
-      });
-      document.querySelectorAll("[data-dl]").forEach((btn) => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          openDetail(btn.dataset.dl);
-          triggerInstall(btn.dataset.dl);
-        };
-      });
-    }
-
-
-    function readFilesAsDataUrls(fileList) {
-      const files = [...(fileList || [])];
-      return Promise.all(files.map((file) => new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      }))).then((res) => res.filter(Boolean));
-    }
-
-    function isImageShot(s) {
-      return typeof s === "string" && (s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("blob:"));
-    }
-
-    function renderShots(a) {
-      $("dShots").innerHTML = (a.shots || []).map((s, i) => {
-        if (isImageShot(s)) {
-          return `<div class="shot" data-shot-idx="${i}"><img src="${s}" alt="${esc(a.name)} screenshot ${i + 1}" /></div>`;
+        if (!res.ok) {
+          me = null;
+        } else {
+          me = await res.json();
         }
-        return `<div class="shot" data-shot-idx="${i}">${esc(s)}</div>`;
-      }).join("");
-      document.querySelectorAll("[data-shot-idx]").forEach((el) => {
-        el.onclick = () => {
-          const shot = a.shots[Number(el.dataset.shotIdx)];
-          if (!isImageShot(shot)) return;
-          openModal(`
-            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-              <strong>${esc(a.name)} — Screenshot</strong>
-              <button onclick="document.getElementById('modalBackdrop').classList.remove('show')" type="button">Close</button>
-            </div>
-            <img class="lightbox-img" src="${shot}" alt="Preview" />
-          `);
-        };
-      });
+      } catch {
+        me = null;
+      }
+      renderAuthBar();
+      renderDevStatus();
+      renderPublishGate();
     }
 
-    let pendingPublishShots = [];
-    $("fShots").onchange = async (e) => {
-      pendingPublishShots = await readFilesAsDataUrls(e.target.files);
-      $("fShotsPreview").innerHTML = pendingPublishShots.map((src) =>
-        `<div class="shot-thumb"><img src="${src}" alt="preview" /></div>`
-      ).join("");
-    };
-
-    $("addDetailShotBtn").onclick = () => $("detailShotInput").click();
-    $("detailShotInput").onchange = async (e) => {
-      const a = apps.find((x) => x.slug === activeSlug);
-      if (!a || !e.target.files?.length) return;
-      const files = [...e.target.files];
-      const urls = await readFilesAsDataUrls(files);
-      if (!urls.length) return;
-      if (backendOnline && a._remote) {
-        try {
-          const fd = new FormData();
-          files.forEach((f) => fd.append("shots", f));
-          const res = await fetch(`${API_BASE}/api/games/${encodeURIComponent(a.slug)}/shots`, {
-            method: "POST",
-            body: fd
-          });
-          if (res.ok) {
-            const updated = await res.json();
-            if (Array.isArray(updated.screenshots)) a.shots = updated.screenshots;
-            renderShots(a);
-            toast(`Uploaded ${files.length} screenshot(s)`);
-            e.target.value = "";
-            return;
-          }
-        } catch {}
+    function renderAuthBar() {
+      const bar = $("authBar");
+      const profile = me?.profile;
+      if (!session?.access_token) {
+        bar.innerHTML = `
+          <button type="button" id="btnGoogle">Sign in Google</button>
+          <button type="button" id="btnGitHub">Sign in GitHub</button>
+        `;
+        $("btnGoogle").onclick = () => startOAuth("google");
+        $("btnGitHub").onclick = () => startOAuth("github");
+        return;
       }
-      if (a.shots.length && a.shots.every((s) => !isImageShot(s))) {
-        a.shots = [...urls];
-      } else {
-        a.shots = [...a.shots, ...urls];
-      }
-      renderShots(a);
-      toast(`Added ${urls.length} screenshot(s)`);
-      e.target.value = "";
-    };
-
-    async function openDetail(slug) {
-      activeSlug = slug;
-      let a = apps.find((x) => x.slug === slug) || apps[0];
-      if (backendOnline && a?._remote) {
-        const fresh = await fetchGameDetailFromBackend(slug);
-        if (fresh) a = fresh;
-      }
-
-      $("dIcon").innerHTML = iconSvg(40);
-      $("dTitle").textContent = a.name;
-      $("dDev").textContent = a.developer;
-      $("dTags").innerHTML = a.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
-
-      $("dInstallBtn").textContent = library.has(a.slug) ? "Install Again (APK)" : "Install APK";
-      $("dWishBtn").classList.toggle("active", wishlist.has(a.slug));
-      $("dWishBtn").textContent = wishlist.has(a.slug) ? "Wishlisted" : "Wishlist";
-      $("dCompareBtn").classList.toggle("active", compareList.has(a.slug));
-
-      $("sRating").textContent = `★ ${a.rating.toFixed(1)}`;
-      $("sDownloads").textContent = a.downloads.toLocaleString();
-      $("sSize").textContent = `${a.sizeMB} MB`;
-      $("sAge").textContent = a.ageRating;
-      $("sSdk").textContent = a.minOs;
-
-      renderShots(a);
-      $("dDesc").textContent = a.description;
-      $("dChangelog").textContent = a.changelog;
-
-      $("kvDev").textContent = a.developer;
-      $("kvCat").textContent = a.category;
-      $("kvVer").textContent = a.version;
-      $("kvDate").textContent = a.updated;
-      $("kvPkg").textContent = a.packageId;
-      $("kvOffline").textContent = a.offline ? "Supported" : "Online required";
-      $("kvCtrl").textContent = a.controller ? "Supported" : "Touch only";
-      $("kvMonet").textContent = a.monet;
-      $("kvRoute").textContent = `${API_BASE}/api/games/${a.slug}/download`;
-
-      renderReviews(a);
-      renderSimilar(a);
-
-      $("dProgressTrack").classList.remove("show");
-      $("dProgressBar").style.width = "0%";
-      $("dStatus").className = "status";
-      setScreen("detail");
+      const label = profile?.email || profile?.full_name || "Signed in";
+      const status = profile?.dev_status || "none";
+      bar.innerHTML = `
+        <span class="badge">${escapeHtml(label)}</span>
+        <span class="badge ${status === "approved" ? "ok" : status === "pending" ? "warn" : ""}">dev: ${escapeHtml(status)}</span>
+        <button type="button" id="btnSignOut">Sign out</button>
+      `;
+      $("btnSignOut").onclick = () => {
+        session = null;
+        me = null;
+        localStorage.removeItem(SESSION_KEY);
+        renderAuthBar();
+        renderDevStatus();
+        renderPublishGate();
+        toast("Signed out");
+      };
     }
 
-    function renderReviews(a) {
-      const avg = a.rating.toFixed(1);
-      const dist = [92, 68, 22, 10, 5];
-      $("ratingSummary").innerHTML = `
-        <div><div class="big-score">${avg}</div><div class="muted" style="margin-top:4px;">${a.reviews.length + 120} ratings</div></div>
-        <div class="bars">
-          ${[5,4,3,2,1].map((n, i) => `
-            <div class="bar-row">
-              <span>${n}</span>
-              <div class="bar-track"><div class="bar-fill" style="width:${dist[i]}%"></div></div>
-              <span>${dist[i]}%</span>
-            </div>
-          `).join("")}
+    function renderDevStatus() {
+      const box = $("devStatusBox");
+      const profile = me?.profile;
+      const latest = me?.latest_application;
+      if (!profile) {
+        box.innerHTML = `<span class="badge warn">Sign in with Google or GitHub to submit a developer application.</span>`;
+        return;
+      }
+      const cls = profile.dev_status === "approved" ? "ok" : profile.dev_status === "rejected" ? "bad" : "warn";
+      box.innerHTML = `
+        <div class="row">
+          <span class="badge">Role: ${escapeHtml(profile.role)}</span>
+          <span class="badge ${cls}">Status: ${escapeHtml(profile.dev_status)}</span>
+          ${latest ? `<span class="badge">AI Score: ${escapeHtml(latest.ai_score)}/100 (${escapeHtml(latest.ai_verdict)})</span>` : ""}
         </div>
       `;
-      $("reviewsList").innerHTML = a.reviews.map((r) => `
-        <div class="review-item">
-          <div class="review-head"><span>${esc(r.user)}</span><span class="mono">★ ${r.stars}.0</span></div>
-          <div class="muted" style="margin-top:4px;">${esc(r.text)}</div>
-        </div>
+    }
+
+    function renderPublishGate() {
+      const profile = me?.profile;
+      const approved = Boolean(
+        profile &&
+        (profile.role === "admin" || (profile.role === "developer" && profile.dev_status === "approved"))
+      );
+      $("publishLock").style.display = approved ? "none" : "block";
+      $("publishForm").style.display = approved ? "grid" : "none";
+      if (!approved) {
+        $("publishLockReason").textContent = !profile
+          ? "Sign in with Google or GitHub and apply for a developer account first."
+          : `Current developer status: ${profile.dev_status}. Complete AI screening and approval to upload APKs.`;
+      }
+    }
+
+    async function loadGames() {
+      const base = cfg.apiBase.replace(/\/+$/, "");
+      $("catalogStatus").textContent = "Syncing with backend...";
+      try {
+        const res = await fetch(`${base}/api/games`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        games = await res.json();
+        $("catalogStatus").textContent = `${games.length} verified builds available`;
+        renderGames();
+      } catch (err) {
+        $("catalogStatus").textContent = `Backend unavailable (${err.message})`;
+      }
+    }
+
+    function renderGames() {
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const filtered = games.filter((g) =>
+        !q ||
+        String(g.name || "").toLowerCase().includes(q) ||
+        String(g.package_id || "").toLowerCase().includes(q)
+      );
+      const grid = $("gamesGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card meta">No matching builds found.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map((g) => `
+        <article class="card stack">
+          <div>
+            <h3>${escapeHtml(g.name)}</h3>
+            <div class="meta">${escapeHtml(g.package_id)} · v${escapeHtml(g.version || "1.0.0")}</div>
+          </div>
+          <div class="row">
+            <span class="badge">${escapeHtml(g.category || "Action")}</span>
+            <span class="badge">${escapeHtml(g.size_mb || 0)} MB</span>
+            ${g.download_url ? `<span class="badge">External Link</span>` : `<span class="badge">Storage APK</span>`}
+          </div>
+          <div class="row">
+            <button type="button" onclick="openDetail('${escapeHtml(g.slug)}')">Details</button>
+            <a href="${escapeHtml(cfg.apiBase.replace(/\/+$/, ""))}/api/games/${encodeURIComponent(g.slug)}/download" target="_blank" rel="noopener">
+              <button type="button" class="primary">Download</button>
+            </a>
+          </div>
+        </article>
       `).join("");
     }
 
-    function renderSimilar(a) {
-      const sim = apps.filter((x) => x.slug !== a.slug && (x.category === a.category || x.offline === a.offline)).slice(0, 2);
-      $("similarGrid").innerHTML = sim.map((s) => `
-        <div class="app-row" data-open="${s.slug}">
-          <div class="app-icon" style="width:44px;height:44px;border-radius:11px;">${iconSvg(20)}</div>
-          <div class="app-row-info"><div class="app-name">${esc(s.name)}</div><div class="app-sub">★ ${s.rating} · ${s.sizeMB} MB</div></div>
+    async function openDetail(slug) {
+      const base = cfg.apiBase.replace(/\/+$/, "");
+      const res = await fetch(`${base}/api/games/${encodeURIComponent(slug)}`);
+      if (!res.ok) return toast("Failed to load build details");
+      const g = await res.json();
+      const panel = $("detailPanel");
+      const shots = Array.isArray(g.screenshots) ? g.screenshots : [];
+      const reviews = Array.isArray(g.reviews) ? g.reviews : [];
+
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">${escapeHtml(g.name)} (v${escapeHtml(g.version)})</h3>
+          <button type="button" onclick="document.getElementById('detailPanel').style.display='none'">Close</button>
         </div>
-      `).join("");
-      bindCardEvents();
-    }
-
-    function triggerInstall(slug) {
-      const a = apps.find((x) => x.slug === slug);
-      if (!a) return;
-      const track = $("dProgressTrack");
-      const bar = $("dProgressBar");
-      track.classList.add("show");
-      bar.style.width = "0%";
-      $("dStatus").textContent = `Running background integrity check & preparing ${a.slug}-v${a.version}.apk...`;
-      $("dStatus").className = "status show warn";
-
-      let pct = 0;
-      const iv = setInterval(() => {
-        pct += 25;
-        bar.style.width = pct + "%";
-        if (pct >= 100) {
-          clearInterval(iv);
-          if (backendOnline && a.apk_path) {
-            const dlUrl = `${API_BASE}/api/games/${encodeURIComponent(a.slug)}/download`;
-            const link = document.createElement("a");
-            link.href = dlUrl;
-            link.download = `${a.slug}-v${a.version}.apk`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-          } else {
-            const payload = `MONOAPK_PACKAGE=${a.packageId};VERSION=${a.version};AUTO_VERIFIED=1\n`;
-            const blob = new Blob([payload], { type: "application/vnd.android.package-archive" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `${a.slug}-v${a.version}.apk`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-          }
-
-          a.downloads += 1;
-          library.add(a.slug);
-          saveSets();
-          $("sDownloads").textContent = a.downloads.toLocaleString();
-          $("dInstallBtn").textContent = "Install Again (APK)";
-          $("dStatus").textContent = `Downloaded ${a.slug}-v${a.version}.apk`;
-          $("dStatus").className = "status show ok";
-          renderStore();
-        }
-      }, 110);
-    }
-
-    function openModal(html) {
-      $("modalBox").innerHTML = html;
-      $("modalBackdrop").classList.add("show");
-    }
-    function closeModal() { $("modalBackdrop").classList.remove("show"); }
-    $("modalBackdrop").addEventListener("click", (e) => { if (e.target === $("modalBackdrop")) closeModal(); });
-
-    function openListScreen(mode) {
-      const isLib = mode === "lib";
-      const titleEl = $("listScreenTitle");
-      titleEl.dataset.mode = mode;
-      titleEl.textContent = isLib ? "My Library (Installed APKs)" : "My Wishlist";
-      const ids = isLib ? library : wishlist;
-      const items = apps.filter((a) => ids.has(a.slug));
-      $("listScreenGrid").innerHTML = items.map((a) => `
-        <div class="app-row" data-open="${a.slug}">
-          <div class="app-icon" style="width:46px;height:46px;border-radius:12px;">${iconSvg(22)}</div>
-          <div class="app-row-info"><div class="app-name">${esc(a.name)}</div><div class="app-sub">v${esc(a.version)} · ${a.sizeMB} MB</div></div>
-          <button class="mini-dl primary" data-dl="${a.slug}" type="button">APK</button>
+        <p class="meta">${escapeHtml(g.description || "No description provided.")}</p>
+        <div class="row">
+          <span class="badge">Developer: ${escapeHtml(g.developer || "Indie")}</span>
+          <span class="badge">Min OS: ${escapeHtml(g.min_os || "Android 8+")}</span>
+          <span class="badge">Downloads: ${escapeHtml(g.downloads || 0)}</span>
+          ${g.sha256 ? `<span class="badge">SHA-256: ${escapeHtml(g.sha256.slice(0, 12))}...</span>` : ""}
         </div>
-      `).join("") || `<div class="muted">No games here yet.</div>`;
-      bindCardEvents();
-      setScreen("list");
+        ${shots.length ? `<div class="shots">${shots.map((u) => `<img src="${escapeHtml(u)}" alt="Screenshot" />`).join("")}</div>` : ""}
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+        <h4 style="margin:0 0 8px;">Reviews (${reviews.length})</h4>
+        <div class="stack" style="margin-bottom:12px;">
+          ${reviews.map((r) => `
+            <div class="card" style="padding:10px;">
+              <strong>${escapeHtml(r.username)}</strong> <span class="badge">${escapeHtml(r.stars)}/5</span>
+              <div class="meta">${escapeHtml(r.comment || "")}</div>
+            </div>
+          `).join("") || `<div class="meta">No reviews yet.</div>`}
+        </div>
+        <form id="reviewForm" class="stack">
+          <div class="row">
+            <select name="stars">
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+            <input name="comment" placeholder="Write a review..." style="flex:1;" required />
+            <button type="submit" class="primary">Post Review</button>
+          </div>
+        </form>
+      `;
+
+      $("reviewForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        if (!session?.access_token) return toast("Sign in with Google or GitHub first");
+        const fd = new FormData(ev.target);
+        const r = await fetch(`${base}/api/games/${encodeURIComponent(slug)}/reviews`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({
+            stars: Number(fd.get("stars")),
+            comment: fd.get("comment")
+          })
+        });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) return toast(body.error || "Review failed");
+        toast("Review posted");
+        openDetail(slug);
+      };
     }
 
-    // Automatic built-in feed sync (no manual link pasting required)
-    function autoSyncFeed() {
-      const presetPack = [
-        {
-          slug: "pulse-runner", name: "Pulse Runner", developer: "Kilo Works", category: "Action",
-          packageId: "org.kiloworks.pulserunner", version: "1.0.2", updated: "2026-12-18",
-          sizeMB: 36.4, minOs: "Android 8+", ageRating: "7+", offline: true, controller: true, monet: "Free · No Ads",
-          rating: 4.8, downloads: 840, featured: true,
-          tags: ["Offline", "Auto-Synced", "Gamepad"],
-          description: "Auto-synced arcade runner ready for direct APK download.",
-          changelog: "Initial auto-synced build.",
-          versions: [{ ver: "1.0.2", date: "2026-12-18", size: "36.4 MB", note: "Initial release" }],
-          reviews: [], shots: ["RUN_01", "HUD_02", "FINISH"]
-        },
-        {
-          slug: "hex-vault", name: "Hex Vault", developer: "Delta Hex", category: "Puzzle",
-          packageId: "net.deltahex.hexvault", version: "1.2.0", updated: "2026-12-17",
-          sizeMB: 19.5, minOs: "Android 8+", ageRating: "3+", offline: true, controller: false, monet: "Free",
-          rating: 4.7, downloads: 1520, featured: false,
-          tags: ["Lite APK", "Offline", "Auto-Synced"],
-          description: "Compact logic vault synced automatically in the background.",
-          changelog: "Added 24 puzzles.",
-          versions: [{ ver: "1.2.0", date: "2026-12-17", size: "19.5 MB", note: "24 puzzles" }],
-          reviews: [], shots: ["GRID_01", "SOLVE", "STATS"]
-        }
-      ];
-      let added = 0;
-      presetPack.forEach((p) => {
-        if (!apps.some((a) => a.slug === p.slug)) { apps.unshift(p); added++; }
-      });
-      renderCategoriesPanel();
-      renderStore();
-      toast(added ? `Auto-synced ${added} new games` : "Feed is already up to date");
-    }
-
-    $("brandHome").onclick = () => setScreen("store");
-    $("navGames").onclick = () => setScreen("store");
-    $("navLibrary").onclick = () => openListScreen("lib");
-    $("navWishlist").onclick = () => openListScreen("wish");
-    $("navSubmit").onclick = () => setScreen("submit");
-
-    $("bGames").onclick = () => setScreen("store");
-    $("bLib").onclick = () => openListScreen("lib");
-    $("bWish").onclick = () => openListScreen("wish");
-    $("bPublish").onclick = () => setScreen("submit");
-
-    $("backToStore").onclick = () => setScreen("store");
-    $("backFromList").onclick = () => setScreen("store");
-    $("cancelPublish").onclick = () => setScreen("store");
-    $("importFeedBtn").onclick = autoSyncFeed;
-
-    $("searchInput").oninput = (e) => { searchQuery = e.target.value; renderStore(); };
-    $("clearSearch").onclick = () => { $("searchInput").value = ""; searchQuery = ""; renderStore(); };
-    $("sortSelect").onchange = (e) => { sortBy = e.target.value; renderStore(); };
-    $("toggleOfflineChip").onclick = (e) => {
-      offlineOnly = !offlineOnly;
-      e.target.classList.toggle("active", offlineOnly);
-      renderStore();
-    };
-
-    document.querySelectorAll(".subtab").forEach((b) => {
-      b.onclick = () => { activeSubtab = b.dataset.tab; renderStore(); };
+    document.querySelectorAll("[data-view]").forEach((el) => {
+      el.addEventListener("click", () => setView(el.dataset.view));
     });
 
-    $("dInstallBtn").onclick = () => triggerInstall(activeSlug);
-    $("dWishBtn").onclick = () => {
-      if (wishlist.has(activeSlug)) { wishlist.delete(activeSlug); toast("Removed from Wishlist"); }
-      else { wishlist.add(activeSlug); toast("Added to Wishlist"); }
-      saveSets();
-      openDetail(activeSlug);
-    };
-    $("dCompareBtn").onclick = () => {
-      if (compareList.has(activeSlug)) compareList.delete(activeSlug);
-      else compareList.add(activeSlug);
-      const picked = apps.filter((a) => compareList.has(a.slug)).slice(0, 3);
-      openModal(`
-        <h3 style="margin:0 0 10px;">Compare Games (${picked.length})</h3>
-        ${picked.map((p) => `<div class="kv"><span>${esc(p.name)}</span><span class="mono">★ ${p.rating} · ${p.sizeMB} MB · ${p.offline ? "Offline" : "Online"}</span></div>`).join("") || `<div class="muted">Select games to compare.</div>`}
-        <div class="row" style="margin-top:14px;"><button onclick="document.getElementById('modalBackdrop').classList.remove('show')">Close</button></div>
-      `);
-    };
-    $("dShareBtn").onclick = async () => {
-      const a = apps.find((x) => x.slug === activeSlug);
-      const url = `${location.origin || "https://store.example"}/g/${a.slug}`;
-      try { await navigator.clipboard.writeText(url); } catch {}
-      toast("Share link copied");
-    };
-    $("dReportBtn").onclick = () => {
-      openModal(`
-        <h3 style="margin:0 0 8px;">Report Game</h3>
-        <select class="form-sel" id="repReason">
-          <option>Broken APK / install error</option>
-          <option>Misleading screenshots</option>
-          <option>Copyright / spam</option>
-        </select>
-        <div class="row" style="margin-top:14px;">
-          <button class="primary" id="sendRep">Submit Report</button>
-          <button onclick="document.getElementById('modalBackdrop').classList.remove('show')">Cancel</button>
-        </div>
-      `);
-      $("sendRep").onclick = () => { closeModal(); toast("Report sent for review"); };
-    };
-    $("dVersionsBtn").onclick = () => {
-      const a = apps.find((x) => x.slug === activeSlug);
-      openModal(`
-        <h3 style="margin:0 0 10px;">Version History — ${esc(a.name)}</h3>
-        ${a.versions.map((v) => `<div class="kv"><div><strong>v${esc(v.ver)}</strong><div class="muted">${esc(v.note)}</div></div><span class="mono">${esc(v.date)} · ${esc(v.size)}</span></div>`).join("")}
-        <div class="row" style="margin-top:14px;"><button onclick="document.getElementById('modalBackdrop').classList.remove('show')">Close</button></div>
-      `);
-    };
-    $("openReviewModal").onclick = () => {
-      openModal(`
-        <h3 style="margin:0 0 8px;">Write a Review</h3>
-        <input class="form-sel" id="revName" placeholder="Your name" style="margin-bottom:8px;" />
-        <select class="form-sel" id="revStars" style="margin-bottom:8px;">
-          <option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option>
-        </select>
-        <textarea class="form-sel" id="revText" rows="3" placeholder="Share your experience..."></textarea>
-        <div class="row" style="margin-top:12px;">
-          <button class="primary" id="saveRev">Post Review</button>
-          <button onclick="document.getElementById('modalBackdrop').classList.remove('show')">Cancel</button>
-        </div>
-      `);
-      $("saveRev").onclick = async () => {
-        const a = apps.find((x) => x.slug === activeSlug);
-        const username = $("revName").value.trim() || "Player";
-        const stars = Number($("revStars").value);
-        const comment = $("revText").value.trim() || "Solid build.";
-        if (backendOnline && a?._remote) {
-          try {
-            const res = await fetch(`${API_BASE}/api/games/${encodeURIComponent(a.slug)}/reviews`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ username, stars, comment })
-            });
-            if (res.ok) {
-              closeModal();
-              await openDetail(a.slug);
-              toast("Review posted");
-              return;
-            }
-          } catch {}
-        }
-        a.reviews.unshift({ user: username, stars, text: comment });
-        closeModal();
-        renderReviews(a);
-        toast("Review posted");
+    $("searchInput").oninput = renderGames;
+    $("btnRefresh").onclick = loadGames;
+
+    $("configForm").apiBase.value = cfg.apiBase;
+    $("configForm").supabaseUrl.value = cfg.supabaseUrl;
+    $("configForm").supabaseAnonKey.value = cfg.supabaseAnonKey;
+
+    $("configForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      cfg = {
+        apiBase: String(fd.get("apiBase") || "").trim(),
+        supabaseUrl: String(fd.get("supabaseUrl") || "").trim(),
+        supabaseAnonKey: String(fd.get("supabaseAnonKey") || "").trim()
       };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      toast("Connection saved");
+      await fetchMe();
+      await loadGames();
+    };
+
+    $("btnClearSession").onclick = () => {
+      session = null;
+      me = null;
+      localStorage.removeItem(SESSION_KEY);
+      renderAuthBar();
+      renderDevStatus();
+      renderPublishGate();
+      toast("Session cleared");
+    };
+
+    $("devApplyForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!session?.access_token) return toast("Sign in with Google or GitHub first");
+      const fd = new FormData(e.target);
+      const payload = {
+        purpose: fd.get("purpose"),
+        expected_apps: Number(fd.get("expected_apps") || 1),
+        dev_type: fd.get("dev_type"),
+        genres: String(fd.get("genres") || "").split(",").map((s) => s.trim()).filter(Boolean),
+        portfolio_url: fd.get("portfolio_url"),
+        past_games: fd.get("past_games")
+      };
+      const res = await fetch(`${cfg.apiBase.replace(/\/+$/, "")}/api/dev-apply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(data.error || "Application failed");
+
+      me = { profile: data.profile, latest_application: data.application };
+      renderAuthBar();
+      renderDevStatus();
+      renderPublishGate();
+
+      const aiCard = $("aiResultCard");
+      aiCard.style.display = "block";
+      const appInfo = data.application;
+      aiCard.innerHTML = `
+        <h3 style="margin:0 0 6px;">AI Screening Result: ${escapeHtml(appInfo.status.toUpperCase())}</h3>
+        <div class="row">
+          <span class="badge">Score: ${escapeHtml(appInfo.ai_score)}/100</span>
+          <span class="badge">Verdict: ${escapeHtml(appInfo.ai_verdict)}</span>
+        </div>
+        <ul>${(appInfo.ai_reasons || []).map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+      `;
+      toast(`Application ${appInfo.status}`);
     };
 
     $("publishForm").onsubmit = async (e) => {
       e.preventDefault();
-      const name = $("fName").value.trim();
-      const developer = $("fDev").value.trim();
-      const category = $("fCat").value;
-      const packageId = $("fPkg").value.trim();
-      const version = $("fVer").value.trim();
-      const minOs = $("fSdk").value.trim();
-      const description = $("fDesc").value.trim();
-      const file = $("fApk").files?.[0];
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `app-${Date.now()}`;
-
-      const shotFiles = [...($("fShots").files || [])];
-      if (file) {
-        try {
-          const fd = new FormData();
-          fd.append("name", name);
-          fd.append("developer", developer);
-          fd.append("category", category);
-          fd.append("package_id", packageId);
-          fd.append("version", version);
-          fd.append("min_os", minOs);
-          fd.append("description", description);
-          fd.append("apk", file);
-          shotFiles.forEach((sf) => fd.append("shots", sf));
-          const res = await fetch(`${API_BASE}/api/upload`, { method: "POST", body: fd });
-          if (res.ok) {
-            const created = await res.json();
-            backendOnline = true;
-            await loadGamesFromBackend();
-            await openDetail(created.slug || slug);
-            toast("Published to Supabase & verified");
-            pendingPublishShots = [];
-            $("fShotsPreview").innerHTML = "";
-            e.target.reset();
-            return;
-          }
-        } catch {}
+      if (!session?.access_token) return toast("Sign in first");
+      const fd = new FormData(e.target);
+      const apk = fd.get("apk");
+      const downloadUrl = String(fd.get("download_url") || "").trim();
+      if ((!apk || apk.size === 0) && !downloadUrl) {
+        return toast("Attach an .apk file or provide a 50MB+ download_url");
       }
-      const sizeMB = file ? Number((file.size / (1024 * 1024)).toFixed(1)) : 18.5;
-      apps.unshift({
-        slug, name, developer, category, packageId, version,
-        updated: new Date().toISOString().slice(0, 10),
-        sizeMB, minOs, ageRating: "3+", offline: true, controller: false, monet: "Free",
-        rating: 5.0, downloads: 0, featured: true,
-        tags: ["New Release", "Auto-Checked"],
-        description, changelog: "Initial release.",
-        versions: [{ ver: version, date: new Date().toISOString().slice(0, 10), size: `${sizeMB} MB`, note: "Initial release" }],
-        reviews: [], shots: pendingPublishShots.length ? [...pendingPublishShots] : ["TITLE_01", "STAGE_01", "HUD"]
+      const res = await fetch(`${cfg.apiBase.replace(/\/+$/, "")}/api/upload`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: fd
       });
-      renderCategoriesPanel();
-      renderStore();
-      openDetail(slug);
-      toast("Published locally (attach APK for cloud sync)");
-      pendingPublishShots = [];
-      $("fShotsPreview").innerHTML = "";
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(data.error || `Upload failed (${res.status})`);
+      toast("Published and synced");
       e.target.reset();
+      await loadGames();
+      setView("catalog");
+      openDetail(data.slug);
     };
 
-    saveSets();
-    renderChips();
-    renderCategoriesPanel();
-    renderStore();
-    loadGamesFromBackend();
+    parseOAuthCallback();
+    fetchMe();
+    loadGames();
   </script>
 </body>
 </html>
